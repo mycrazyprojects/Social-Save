@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFD015" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Save Social — Save Profiles Without Following</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --accent: #FFD015;
+      --accent-hover: #F5C400;
+      --ink: #0F0F0F;
+      --muted: #F5F5F7;
+      --text-secondary: #52525B;
+      --danger: #FF3B30;
+      --danger-bg: #FFF0EF;
+      --success: #16A34A;
+      --success-bg: #ECFDF5;
+      --border: 2.5px solid #0F0F0F;
+      --shadow: 2px 4px 0px #0F0F0F;
+      --shadow-sm: 2px 2px 0px #0F0F0F;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    .screen {
+      display: none;
+      padding: 16px 18px 32px;
+      animation: fadeSlide 0.16s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Neo-Brutalist Primitives */
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .nb-btn:active {
+      transform: translate(2px, 4px);
+      box-shadow: 0px 0px 0px #0F0F0F;
+    }
+
+    .nb-btn-primary {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    .nb-btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .nb-btn-muted {
+      background: var(--muted);
+    }
+
+    .nb-btn-danger {
+      background: var(--danger-bg);
+      color: #B91C1C;
+    }
+
+    .nb-icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .nb-card {
+      background: var(--bg);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-md);
+    }
+
+    .nb-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: background-color 0.12s ease;
+    }
+
+    .nb-input:focus {
+      background: #FFFDF0;
+    }
+
+    .nb-input::placeholder {
+      color: #8E8E93;
+      font-weight: 500;
+    }
+
+    /* Top Header (Home) */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0 18px;
+      gap: 12px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .brand-title .social-accent {
+      color: var(--accent);
+      -webkit-text-stroke: 1.4px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 1.5px 2px 0px var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pin-badge-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 2px 20px;
+    }
+
+    .hero-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-headline {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1.03;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-art {
+      flex-shrink: 0;
+      width: 114px;
+      height: 114px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Primary CTA */
+    .cta-add-btn {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      border-radius: 16px;
+      margin-bottom: 28px;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .view-all-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--muted);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .view-all-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #0F0F0F;
+    }
+
+    /* Physical Folder Cards Grid */
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 14px;
+    }
+
+    .folder-card-wrap {
+      position: relative;
+      padding-top: 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .folder-card-wrap:active {
+      transform: translate(2px, 4px);
+    }
+
+    .folder-card-wrap:active .folder-body {
+      box-shadow: 0px 0px 0px #0F0F0F;
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 52%;
+      height: 22px;
+      border: var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      z-index: 1;
+    }
+
+    .folder-body {
+      position: relative;
+      z-index: 2;
+      background: var(--bg);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 0 16px 16px 16px;
+      padding: 14px 12px 14px 14px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.08s ease;
+    }
+
+    .folder-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .folder-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 2px solid var(--ink);
+      background: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .folder-quick-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .folder-quick-btn:hover,
+    .folder-quick-btn:active {
+      background: var(--accent);
+      border-color: var(--ink);
+    }
+
+    .folder-meta {
+      margin-top: 12px;
+    }
+
+    .folder-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .folder-count {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* Sub-screen Header */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sub-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Form Styles (Add/Edit) */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+
+    .url-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .url-input-row .nb-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .paste-btn {
+      padding: 0 16px;
+      flex-shrink: 0;
+      background: var(--muted);
+      font-size: 14px;
+    }
+
+    .detected-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-top: 12px;
+      border: var(--border);
+      border-radius: 14px;
+      background: #FFFBE6;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detected-badge.visible {
+      display: flex;
+    }
+
+    .detected-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+
+    .detected-text-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--success);
+    }
+
+    .detected-text-platform {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--muted);
+      border: var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .toggle-copy-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .toggle-copy-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nb-switch {
+      width: 54px;
+      height: 30px;
+      border-radius: var(--radius-pill);
+      border: var(--border);
+      background: #FFFFFF;
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .nb-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      transition: transform 0.16s ease, background-color 0.15s ease;
+    }
+
+    .nb-switch.on {
+      background: var(--accent);
+    }
+
+    .nb-switch.on::after {
+      transform: translateX(24px);
+      background: var(--ink);
+    }
+
+    /* Collection List Screen */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-secondary);
+      display: flex;
+    }
+
+    .search-input {
+      padding-left: 42px;
+      padding-right: 38px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--muted);
+      font-weight: 900;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: var(--border);
+      background: var(--bg);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .filter-chip:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #0F0F0F;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+    }
+
+    .profiles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .profile-card {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .profile-card:active {
+      transform: translate(2px, 3px);
+      box-shadow: 0px 1px 0px #0F0F0F;
+    }
+
+    .profile-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .profile-pin-dot {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-sub-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .note-pill {
+      display: inline-block;
+      max-width: 150px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--muted);
+      border: 1.5px solid var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .open-mini-btn {
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--muted);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .empty-title {
+      margin: 10px 0 4px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Profile Details Screen */
+    .detail-hero {
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .detail-logo-lg {
+      width: 74px;
+      height: 74px;
+      border-radius: 20px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .detail-name {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      word-break: break-word;
+    }
+
+    .detail-platform-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--muted);
+    }
+
+    .detail-actions-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.85fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .detail-actions-grid .nb-btn {
+      padding: 13px 10px;
+      font-size: 14px;
+    }
+
+    .detail-meta-card {
+      padding: 16px;
+      margin-bottom: 16px;
+      background: var(--muted);
+    }
+
+    .meta-row {
+      padding: 10px 0;
+      border-bottom: 2px dashed #D4D4D8;
+    }
+
+    .meta-row:first-child {
+      padding-top: 0;
+    }
+
+    .meta-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .meta-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 14.5px;
+      font-weight: 700;
+      word-break: break-all;
+      color: var(--ink);
+    }
+
+    .detail-bottom-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Settings Screen */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .stat-card.accent {
+      background: var(--accent);
+    }
+
+    .stat-num {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .settings-group {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .settings-group-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .settings-group-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .settings-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-btn-stack .nb-btn {
+      width: 100%;
+      padding: 13px 16px;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 1000;
+      width: calc(100% - 36px);
+      max-width: 420px;
+      padding: 13px 16px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 0.2s ease;
+    }
+
+    .toast-container.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast-container.warn {
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 15, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      background: var(--bg);
+      border: var(--border);
+      box-shadow: 4px 6px 0px #0F0F0F;
+      border-radius: var(--radius-lg);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+    }
+
+    .modal-text {
+      margin: 0 0 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions .nb-btn {
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================= HOME SCREEN ================= -->
+    <main id="screen-home" class="screen active">
+      <header class="top-header">
+        <div class="brand-lockup" id="btn-brand-home" role="button" tabindex="0" aria-label="Save Social Home">
+          <!-- Yellow bookmark with black star inside -->
+          <svg width="34" height="38" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+            <path d="M7 3H29C31.2091 3 33 4.79086 33 7V38L18 29.5L3 38V7C3 4.79086 4.79086 3 7 3Z" fill="#FFD015" stroke="#0F0F0F" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M18 10.5L20.1 14.8L24.8 15.5L21.4 18.8L22.2 23.5L18 21.3L13.8 23.5L14.6 18.8L11.2 15.5L15.9 14.8L18 10.5Z" fill="#0F0F0F"/>
+          </svg>
+          <h1 class="brand-title"><span>Save</span><span class="social-accent">Social</span></h1>
+        </div>
+        <div class="header-actions">
+          <button id="btn-header-pin" class="nb-btn nb-icon-btn" aria-label="View pinned profiles" title="Pinned Profiles">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 17v5"/>
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+            </svg>
+            <span id="header-pin-count" class="pin-badge-count" style="display:none;">0</span>
+          </button>
+          <button id="btn-header-settings" class="nb-btn nb-icon-btn" aria-label="Settings and Backup" title="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="hero-copy">
+          <h2 class="hero-headline">Save now.<br/>Find anytime.</h2>
+          <p class="hero-sub">Bookmark profiles &amp; channels without subscribing or following.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <!-- Tilted 3D-style yellow bookmark-with-star + sparkle lines -->
+          <svg width="114" height="114" viewBox="0 0 120 120" fill="none">
+            <!-- Sparkle lines & stars -->
+            <path d="M16 24L22 28" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M12 42H20" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M98 20L104 14" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M103 36L111 35" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round"/>
+            <path d="M96 86L103 91" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round"/>
+            <!-- Small 4-point sparkles -->
+            <path d="M22 86L24.2 80.5L26.4 86L32 88.2L26.4 90.4L24.2 96L22 90.4L16.5 88.2L22 86Z" fill="#FFD015" stroke="#0F0F0F" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M94 56L95.5 52L97 56L101 57.5L97 59L95.5 63L94 59L90 57.5L94 56Z" fill="#0F0F0F"/>
+            <!-- Tilted 3D bookmark -->
+            <g transform="rotate(11 60 60)">
+              <!-- 3D hard extrusion layer -->
+              <path d="M40 20H82C86.4183 20 90 23.5817 90 28V98L61 81L32 98V28C32 23.5817 35.5817 20 40 20Z" fill="#0F0F0F" transform="translate(6, 7)"/>
+              <!-- Main yellow bookmark face -->
+              <path d="M40 20H82C86.4183 20 90 23.5817 90 28V98L61 81L32 98V28C32 23.5817 35.5817 20 40 20Z" fill="#FFD015" stroke="#0F0F0F" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Subtle highlight stripe -->
+              <path d="M41 28V74" stroke="#FFF4B8" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Crisp Black Star -->
+              <path d="M61 36L65.4 45.1L75.4 46.5L68.2 53.5L69.9 63.5L61 58.8L52.1 63.5L53.8 53.5L46.6 46.5L56.6 45.1L61 36Z" fill="#0F0F0F"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Primary CTA -->
+      <button id="btn-home-add" class="nb-btn nb-btn-primary cta-add-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add to Save
+      </button>
+
+      <!-- My Collections -->
+      <section>
+        <div class="section-header">
+          <h3 class="section-title">My Collections</h3>
+          <button id="btn-view-all" class="view-all-pill">View All</button>
+        </div>
+        <div id="collections-grid" class="collections-grid"></div>
+      </section>
+    </main>
+
+    <!-- ================= ADD / EDIT SCREEN ================= -->
+    <section id="screen-add" class="screen">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button id="btn-add-back" class="nb-btn nb-icon-btn" aria-label="Go back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <h2 id="add-screen-title" class="sub-title">Add Profile</h2>
+        </div>
+      </div>
+
+      <form id="profile-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-url">Profile / Channel URL</label>
+          <div class="url-input-row">
+            <input id="input-url" class="nb-input" type="url" placeholder="https://youtube.com/@channel" autocomplete="off" required />
+            <button type="button" id="btn-paste-url" class="nb-btn paste-btn">Paste</button>
+          </div>
+          <div id="detected-badge" class="detected-badge">
+            <div id="detected-icon" class="detected-icon"></div>
+            <div>
+              <div class="detected-text-title">Platform Detected!</div>
+              <div id="detected-platform-name" class="detected-text-platform">YouTube</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-name">Profile / Channel Name</label>
+          <input id="input-name" class="nb-input" type="text" placeholder="Auto-filled from link or type name" autocomplete="off" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-note">Short Note / Tag (Optional)</label>
+          <input id="input-note" class="nb-input" type="text" placeholder="e.g. Tech reviews, Design inspo, Recipes" maxlength="60" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <div id="toggle-pin-row" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+            <div>
+              <div class="toggle-copy-title">Pin Profile</div>
+              <div class="toggle-copy-sub">Quick access from top Pin button</div>
+            </div>
+            <div id="switch-pin" class="nb-switch"></div>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-save-profile" class="nb-btn nb-btn-primary cta-add-btn" style="margin-top:8px; margin-bottom:0;">
+          Save Profile
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= COLLECTION LIST SCREEN ================= -->
+    <section id="screen-list" class="screen">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button id="btn-list-back" class="nb-btn nb-icon-btn" aria-label="Go back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <h2 id="list-screen-title" class="sub-title">All Saved</h2>
+        </div>
+        <button id="btn-list-add" class="nb-btn nb-btn-primary nb-icon-btn" aria-label="Add new profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="3" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input id="input-search" class="nb-input search-input" type="search" placeholder="Search name, note, or URL..." autocomplete="off" />
+        <button id="btn-search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div id="filter-chips" class="chips-scroll"></div>
+      <div id="profiles-list" class="profiles-list"></div>
+    </section>
+
+    <!-- ================= PROFILE DETAILS SCREEN ================= -->
+    <section id="screen-detail" class="screen">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button id="btn-detail-back" class="nb-btn nb-icon-btn" aria-label="Go back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <h2 class="sub-title">Profile Details</h2>
+        </div>
+      </div>
+
+      <div class="nb-card detail-hero">
+        <div id="detail-logo-lg" class="detail-logo-lg"></div>
+        <h3 id="detail-name" class="detail-name">Profile Name</h3>
+        <div id="detail-platform-pill" class="detail-platform-pill">YouTube</div>
+      </div>
+
+      <div class="detail-actions-grid">
+        <button id="btn-detail-open" class="nb-btn nb-btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          Open
+        </button>
+        <button id="btn-detail-copy" class="nb-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy
+        </button>
+        <button id="btn-detail-delete" class="nb-btn nb-btn-danger">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/>
+            <path d="M14 11v6"/>
+          </svg>
+          Delete
+        </button>
+      </div>
+
+      <div class="nb-card detail-meta-card">
+        <div class="meta-row">
+          <div class="meta-label">Saved URL</div>
+          <div id="detail-url" class="meta-value"></div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Short Note / Tag</div>
+          <div id="detail-note" class="meta-value"></div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">Saved Date</div>
+          <div id="detail-date" class="meta-value"></div>
+        </div>
+      </div>
+
+      <div class="detail-bottom-actions">
+        <div id="detail-pin-row" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+          <div>
+            <div class="toggle-copy-title">Pinned Profile</div>
+            <div class="toggle-copy-sub">Keep at the top in your Pinned list</div>
+          </div>
+          <div id="detail-switch-pin" class="nb-switch"></div>
+        </div>
+        <button id="btn-detail-edit" class="nb-btn" style="width:100%; padding:14px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Edit Profile
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS & BACKUP SCREEN ================= -->
+    <section id="screen-settings" class="screen">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button id="btn-settings-back" class="nb-btn nb-icon-btn" aria-label="Go back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <h2 class="sub-title">Settings &amp; Backup</h2>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="nb-card stat-card accent">
+          <div id="stat-total" class="stat-num">0</div>
+          <div class="stat-label">Total Saved</div>
+        </div>
+        <div class="nb-card stat-card">
+          <div id="stat-pinned" class="stat-num">0</div>
+          <div class="stat-label">Pinned</div>
+        </div>
+      </div>
+
+      <div class="nb-card settings-group">
+        <h3 class="settings-group-title">Offline Backup &amp; Restore</h3>
+        <p class="settings-group-desc">All saved profiles are stored offline on your device. Export a JSON backup anytime or restore from a previous file.</p>
+        <div class="settings-btn-stack">
+          <button id="btn-export-json" class="nb-btn nb-btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export Backup (.json)
+          </button>
+          <button id="btn-restore-json" class="nb-btn nb-btn-muted">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            Restore from Backup (.json)
+          </button>
+          <input id="input-restore-file" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="nb-card settings-group" style="background: var(--muted);">
+        <h3 class="settings-group-title">Android Share Menu (PWA)</h3>
+        <p class="settings-group-desc">Install Save Social via Chrome ("Add to Home screen") to share links directly from YouTube, Instagram, Facebook, or Pinterest into the app.</p>
+        <div class="settings-btn-stack">
+          <button id="btn-test-share" class="nb-btn">
+            Test Share Target Auto-Fill
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- In-page Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title" class="modal-title">Delete Profile?</h3>
+      <p id="modal-text" class="modal-text">This profile will be removed from your saved collections.</p>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="nb-btn nb-btn-muted">Cancel</button>
+        <button id="btn-modal-confirm" class="nb-btn nb-btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-container" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'save_social_profiles_v1';
+
+      const PLATFORMS = {
+        youtube:   { id: 'youtube',   name: 'YouTube',     color: '#FF0000', core: true,  placeholder: 'https://youtube.com/@channel' },
+        instagram: { id: 'instagram', name: 'Instagram',   color: '#E1306C', core: true,  placeholder: 'https://instagram.com/username' },
+        facebook:  { id: 'facebook',  name: 'Facebook',    color: '#1877F2', core: true,  placeholder: 'https://facebook.com/pagename' },
+        pinterest: { id: 'pinterest', name: 'Pinterest',   color: '#E60023', core: true,  placeholder: 'https://pinterest.com/username' },
+        x:         { id: 'x',         name: 'X (Twitter)', color: '#0F0F0F', core: true,  placeholder: 'https://x.com/handle' },
+        tiktok:    { id: 'tiktok',    name: 'TikTok',      color: '#00D2CB', core: true,  placeholder: 'https://tiktok.com/@username' },
+        telegram:  { id: 'telegram',  name: 'Telegram',    color: '#26A5E4', core: false, placeholder: 'https://t.me/channel' },
+        threads:   { id: 'threads',   name: 'Threads',     color: '#0F0F0F', core: false, placeholder: 'https://threads.net/@username' },
+        other:     { id: 'other',     name: 'Other',       color: '#71717A', core: false, placeholder: 'https://example.com/profile' }
+      };
+
+      const PLATFORM_ORDER = ['youtube', 'instagram', 'facebook', 'pinterest', 'x', 'tiktok', 'telegram', 'threads', 'other'];
+
+      function getPlatformSVG(id, size) {
+        const s = size || 22;
+        switch (id) {
+          case 'youtube':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><polygon points="10,9 16,12 10,15" fill="#FFFFFF"/></svg>`;
+          case 'instagram':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="#E1306C" stroke-width="2.4"/><circle cx="12" cy="12" r="4.2" stroke="#E1306C" stroke-width="2.4"/><circle cx="17.2" cy="6.8" r="1.3" fill="#E1306C"/></svg>`;
+          case 'facebook':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#1877F2"/><path d="M15.2 12.6L15.6 10H13.1V8.3C13.1 7.6 13.4 7 14.5 7H15.7V4.8C15.7 4.8 14.6 4.6 13.6 4.6C11.4 4.6 10 5.9 10 8.3V10H7.8V12.6H10V19.6C10.5 19.7 11 19.8 11.6 19.8C12.1 19.8 12.6 19.7 13.1 19.6V12.6H15.2Z" fill="#FFFFFF"/></svg>`;
+          case 'pinterest':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#E60023"/><path d="M12.2 6.8C8.9 6.8 7.1 9 7.1 11.4C7.1 12.6 7.7 13.7 8.6 14.1C8.8 14.2 8.9 14.1 9 13.9L9.2 13.1C9.2 12.9 9.2 12.8 9.1 12.7C8.8 12.3 8.6 11.8 8.6 11.2C8.6 9.5 9.9 8.1 11.9 8.1C13.7 8.1 14.9 9.2 14.9 10.9C14.9 12.9 13.9 14.4 12.5 14.4C11.8 14.4 11.3 13.8 11.5 13.1C11.7 12.3 12 11.3 12 10.7C12 10.1 11.7 9.7 11.1 9.7C10.4 9.7 9.8 10.4 9.8 11.4C9.8 12 10 12.4 10 12.4L9.1 16.3C8.9 17.2 9 18.2 9.1 18.4C9.1 18.5 9.2 18.5 9.3 18.4C9.4 18.3 10.1 17.3 10.4 16.4L10.9 14.4C11.2 15 12 15.5 12.9 15.5C15.4 15.5 17.1 13.2 17.1 10.6C17.1 8.4 15.2 6.8 12.2 6.8Z" fill="#FFFFFF"/></svg>`;
+          case 'x':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="#0F0F0F"/></svg>`;
+          case 'tiktok':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z" fill="#0F0F0F"/><path d="M15.8 5.2A4.28 4.28 0 0 1 14.8 2.5h-2.4v12.2a2.59 2.59 0 0 1-2.59 2.5" stroke="#00D2CB" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+          case 'telegram':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#26A5E4"/><path d="M16.9 7.8L15.1 16.3C14.9 17 14.5 17.2 13.9 16.9L10.8 14.6L9.3 16C9.1 16.2 9 16.3 8.6 16.3L8.8 13.2L14.5 8.1C14.8 7.9 14.4 7.7 14.1 7.9L7.1 12.3L4.1 11.4C3.4 11.2 3.4 10.7 4.2 10.4L15.9 5.9C16.5 5.7 17.1 6.1 16.9 7.8Z" fill="#FFFFFF"/></svg>`;
+          case 'threads':
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M19.2 11.3C18.7 6.8 15.8 4 11.9 4C7.7 4 4.8 7.2 4.8 12C4.8 16.9 7.7 20 12.1 20C15.1 20 17.4 18.6 18.6 16.3M15.6 12.1C15.5 14.2 14.1 15.6 12 15.6C10.2 15.6 8.9 14.4 8.9 12.7C8.9 11 10.2 9.9 12.1 9.9C13.8 9.9 15 10.7 15.6 12.1ZM15.6 12.1C15.8 9.4 14.4 7.9 12 7.9C10.4 7.9 9.2 8.6 8.6 9.6M15.6 12.1C15.7 14.8 17 15.8 18.4 15.5C19.6 15.2 20.1 13.7 19.6 11.6" stroke="#0F0F0F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          default:
+            return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`;
+        }
+      }
+
+      const SAMPLE_PROFILES = [
+        {
+          id: 'sample_yt_1',
+          url: 'https://www.youtube.com/@mkbhd',
+          platform: 'youtube',
+          name: 'MKBHD',
+          note: 'Tech Reviews',
+          pinned: true,
+          savedAt: '2026-12-19T10:15:00.000Z'
+        },
+        {
+          id: 'sample_ig_1',
+          url: 'https://www.instagram.com/nasa/',
+          platform: 'instagram',
+          name: '@nasa',
+          note: 'Space Photos',
+          pinned: true,
+          savedAt: '2026-12-18T14:30:00.000Z'
+        },
+        {
+          id: 'sample_pin_1',
+          url: 'https://www.pinterest.com/dribbble/',
+          platform: 'pinterest',
+          name: 'Dribbble',
+          note: 'UI Inspo',
+          pinned: false,
+          savedAt: '2026-12-17T09:00:00.000Z'
+        },
+        {
+          id: 'sample_x_1',
+          url: 'https://x.com/Google',
+          platform: 'x',
+          name: '@Google',
+          note: 'AI Updates',
+          pinned: false,
+          savedAt: '2026-12-16T18:20:00.000Z'
+        }
+      ];
+
+      // State
+      let state = {
+        profiles: [],
+        activeScreen: 'home',
+        previousScreen: 'home',
+        listFilter: 'all', // 'all', 'pinned', or platform id
+        searchQuery: '',
+        editingId: null,
+        detailId: null,
+        formPinned: false,
+        formNameManuallyEdited: false,
+        detectedPlatform: null
+      };
+
+      // Safe LocalStorage
+      function loadProfiles() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return SAMPLE_PROFILES.slice();
+      }
+
+      function persistProfiles() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles));
+        } catch (e) {}
+      }
+
+      // URL Normalization & Detection
+      function ensureUrlProtocol(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(trimmed)) return 'https://' + trimmed;
+        return trimmed;
+      }
+
+      function extractFirstUrl(text) {
+        if (!text) return '';
+        const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+        return match ? match[0].replace(/[.,!?;:)\]]+$/, '') : '';
+      }
+
+      function normalizeUrl(raw) {
+        const withProto = ensureUrlProtocol(raw);
+        try {
+          const u = new URL(withProto);
+          const host = u.hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.)/, '');
+          const path = u.pathname.replace(/\/+$/, '');
+          return host + path.toLowerCase();
+        } catch (e) {
+          return withProto.toLowerCase().replace(/\/+$/, '');
+        }
+      }
+
+      function detectPlatform(rawUrl) {
+        const full = ensureUrlProtocol(rawUrl);
+        let host = '';
+        try {
+          host = new URL(full).hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.)/, '');
+        } catch (e) {
+          return null;
+        }
+        if (host.includes('youtube.com') || host === 'youtu.be') return 'youtube';
+        if (host.includes('instagram.com') || host === 'instagr.am') return 'instagram';
+        if (host.includes('facebook.com') || host === 'fb.com' || host === 'fb.watch') return 'facebook';
+        if (host.includes('pinterest.') || host === 'pin.it') return 'pinterest';
+        if (host === 'x.com' || host.endsWith('.x.com') || host.includes('twitter.com')) return 'x';
+        if (host.includes('tiktok.com')) return 'tiktok';
+        if (host === 't.me' || host.includes('telegram.me') || host.includes('telegram.dog')) return 'telegram';
+        if (host.includes('threads.net') || host.includes('threads.com')) return 'threads';
+        return 'other';
+      }
+
+      function extractHandle(rawUrl, platform) {
+        const full = ensureUrlProtocol(rawUrl);
+        try {
+          const u = new URL(full);
+          const parts = u.pathname.split('/').filter(Boolean);
+          if (parts.length === 0) return u.hostname.replace(/^www\./, '');
+          const skip = ['c', 'channel', 'user', 'profile', 'pages', 'p', 'reel', 'reels', 'watch', 'shorts', 'in', 'ideas'];
+          let candidate = parts[0];
+          if (skip.includes(candidate.toLowerCase()) && parts[1]) {
+            candidate = parts[1];
+          }
+          candidate = decodeURIComponent(candidate).replace(/[-_]+/g, ' ').trim();
+          if (['instagram', 'x', 'tiktok', 'telegram', 'threads'].includes(platform)) {
+            const rawHandle = parts[0].startsWith('@') ? parts[0] : '@' + parts[0];
+            return decodeURIComponent(rawHandle);
+          }
+          if (platform === 'youtube' && parts[0].startsWith('@')) {
+            return decodeURIComponent(parts[0].slice(1));
+          }
+          return candidate || u.hostname.replace(/^www\./, '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function formatDate(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+          return 'Saved';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg, isWarn) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast-container show' + (isWarn ? ' warn' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      // Navigation
+      function showScreen(name) {
+        if (state.activeScreen !== name) {
+          state.previousScreen = state.activeScreen;
+          state.activeScreen = name;
+        }
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('screen-' + name);
+        if (target) target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        renderActiveScreen();
+      }
+
+      function renderActiveScreen() {
+        updatePinHeaderBadge();
+        if (state.activeScreen === 'home') renderHome();
+        else if (state.activeScreen === 'list') renderListScreen();
+        else if (state.activeScreen === 'detail') renderDetailScreen();
+        else if (state.activeScreen === 'settings') renderSettingsScreen();
+      }
+
+      function updatePinHeaderBadge() {
+        const pinnedCount = state.profiles.filter(p => p.pinned).length;
+        const badge = document.getElementById('header-pin-count');
+        if (pinnedCount > 0) {
+          badge.textContent = String(pinnedCount);
+          badge.style.display = 'flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      // ================= RENDER HOME =================
+      function renderHome() {
+        const grid = document.getElementById('collections-grid');
+        const counts = {};
+        state.profiles.forEach(p => {
+          counts[p.platform] = (counts[p.platform] || 0) + 1;
+        });
+
+        const visiblePlatforms = PLATFORM_ORDER.filter(id => {
+          const p = PLATFORMS[id];
+          return p.core || (counts[id] && counts[id] > 0);
+        });
+
+        grid.innerHTML = visiblePlatforms.map(id => {
+          const plat = PLATFORMS[id];
+          const count = counts[id] || 0;
+          return `
+            <div class="folder-card-wrap" data-folder-platform="${id}" role="button" tabindex="0" aria-label="Open ${plat.name} collection, ${count} saved">
+              <div class="folder-tab" style="background:${plat.color};"></div>
+              <div class="folder-body">
+                <div class="folder-top-row">
+                  <div class="folder-logo-box">${getPlatformSVG(id, 22)}</div>
+                  <button class="folder-quick-btn" data-quick-add="${id}" aria-label="Quick add ${plat.name} profile" title="Quick Add ${plat.name}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5" r="2.2"/>
+                      <circle cx="12" cy="12" r="2.2"/>
+                      <circle cx="12" cy="19" r="2.2"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="folder-meta">
+                  <h4 class="folder-name">${escapeHtml(plat.name)}</h4>
+                  <p class="folder-count">${count} saved</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ================= ADD / EDIT SCREEN =================
+      function openAddScreen(options) {
+        const opts = options || {};
+        state.editingId = opts.editId || null;
+        state.formNameManuallyEdited = false;
+
+        const titleEl = document.getElementById('add-screen-title');
+        const urlEl = document.getElementById('input-url');
+        const nameEl = document.getElementById('input-name');
+        const noteEl = document.getElementById('input-note');
+        const saveBtn = document.getElementById('btn-save-profile');
+
+        if (state.editingId) {
+          const existing = state.profiles.find(p => p.id === state.editingId);
+          if (!existing) return;
+          titleEl.textContent = 'Edit Profile';
+          saveBtn.textContent = 'Update Profile';
+          urlEl.value = existing.url;
+          nameEl.value = existing.name;
+          noteEl.value = existing.note || '';
+          state.formPinned = !!existing.pinned;
+          state.formNameManuallyEdited = true;
+          updateDetectedPreview(existing.url, false);
+        } else {
+          titleEl.textContent = 'Add Profile';
+          saveBtn.textContent = 'Save Profile';
+          urlEl.value = opts.prefillUrl || '';
+          nameEl.value = opts.prefillName || '';
+          noteEl.value = opts.prefillNote || '';
+          state.formPinned = false;
+          if (opts.hintPlatform && PLATFORMS[opts.hintPlatform]) {
+            urlEl.placeholder = PLATFORMS[opts.hintPlatform].placeholder;
+          } else {
+            urlEl.placeholder = 'https://youtube.com/@channel';
+          }
+          updateDetectedPreview(urlEl.value, !opts.prefillName);
+        }
+
+        syncAddPinSwitch();
+        showScreen('add');
+      }
+
+      function syncAddPinSwitch() {
+        const sw = document.getElementById('switch-pin');
+        const row = document.getElementById('toggle-pin-row');
+        sw.classList.toggle('on', state.formPinned);
+        row.setAttribute('aria-checked', String(state.formPinned));
+      }
+
+      function updateDetectedPreview(rawUrl, shouldAutoName) {
+        const badge = document.getElementById('detected-badge');
+        const iconBox = document.getElementById('detected-icon');
+        const nameLabel = document.getElementById('detected-platform-name');
+        const nameInput = document.getElementById('input-name');
+
+        const platId = detectPlatform(rawUrl);
+        state.detectedPlatform = platId;
+
+        if (platId && PLATFORMS[platId]) {
+          const p = PLATFORMS[platId];
+          iconBox.innerHTML = getPlatformSVG(platId, 20);
+          nameLabel.textContent = p.name;
+          badge.classList.add('visible');
+
+          if (shouldAutoName && !state.formNameManuallyEdited) {
+            const extracted = extractHandle(rawUrl, platId);
+            if (extracted) nameInput.value = extracted;
+          }
+        } else {
+          badge.classList.remove('visible');
+        }
+      }
+
+      // ================= COLLECTION LIST SCREEN =================
+      function openListScreen(filter) {
+        state.listFilter = filter || 'all';
+        state.searchQuery = '';
+        document.getElementById('input-search').value = '';
+        document.getElementById('btn-search-clear').classList.remove('visible');
+        showScreen('list');
+      }
+
+      function renderListScreen() {
+        const titleEl = document.getElementById('list-screen-title');
+        if (state.listFilter === 'all') titleEl.textContent = 'All Saved';
+        else if (state.listFilter === 'pinned') titleEl.textContent = 'Pinned Profiles';
+        else if (PLATFORMS[state.listFilter]) titleEl.textContent = PLATFORMS[state.listFilter].name;
+
+        // Build horizontal filter chips
+        const chipsEl = document.getElementById('filter-chips');
+        const counts = {};
+        state.profiles.forEach(p => { counts[p.platform] = (counts[p.platform] || 0) + 1; });
+
+        const chipDefs = [
+          { id: 'all', label: 'All' },
+          { id: 'pinned', label: 'Pinned' }
+        ];
+        PLATFORM_ORDER.forEach(pid => {
+          if (PLATFORMS[pid].core || (counts[pid] && counts[pid] > 0)) {
+            chipDefs.push({ id: pid, label: PLATFORMS[pid].name });
+          }
+        });
+
+        chipsEl.innerHTML = chipDefs.map(c => `
+          <button class="filter-chip ${state.listFilter === c.id ? 'active' : ''}" data-filter-chip="${c.id}">
+            ${PLATFORMS[c.id] ? getPlatformSVG(c.id, 15) : ''}
+            <span>${escapeHtml(c.label)}</span>
+          </button>
+        `).join('');
+
+        // Filter profiles
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.profiles.filter(p => {
+          if (state.listFilter === 'pinned' && !p.pinned) return false;
+          if (state.listFilter !== 'all' && state.listFilter !== 'pinned' && p.platform !== state.listFilter) return false;
+          if (q) {
+            const hay = (p.name + ' ' + (p.note || '') + ' ' + p.url).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Sort pinned first, then newest
+        filtered.sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return new Date(b.savedAt) - new Date(a.savedAt);
+        });
+
+        const listEl = document.getElementById('profiles-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:28px;">&#128278;</div>
+              <h3 class="empty-title">No profiles found</h3>
+              <p class="empty-sub">${q ? 'Try a different search keyword or filter.' : 'Save your first profile to see it here.'}</p>
+              <button class="nb-btn nb-btn-primary" id="btn-empty-add" style="padding:11px 18px;">+ Add to Save</button>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(p => `
+          <div class="nb-card profile-card" data-open-detail="${escapeHtml(p.id)}">
+            <div class="profile-logo">
+              ${getPlatformSVG(p.platform, 22)}
+              ${p.pinned ? `<span class="profile-pin-dot" title="Pinned"><svg width="10" height="10" viewBox="0 0 24 24" fill="#0F0F0F"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>` : ''}
+            </div>
+            <div class="profile-info">
+              <h4 class="profile-name">${escapeHtml(p.name)}</h4>
+              <div class="profile-sub-row">
+                ${p.note ? `<span class="note-pill">${escapeHtml(p.note)}</span>` : ''}
+                <span class="date-label">${escapeHtml(formatDate(p.savedAt))}</span>
+              </div>
+            </div>
+            <button class="nb-btn nb-btn-primary open-mini-btn" data-open-url="${escapeHtml(p.url)}">Open</button>
+          </div>
+        `).join('');
+      }
+
+      // ================= PROFILE DETAILS SCREEN =================
+      function openDetailScreen(id) {
+        state.detailId = id;
+        showScreen('detail');
+      }
+
+      function renderDetailScreen() {
+        const profile = state.profiles.find(p => p.id === state.detailId);
+        if (!profile) {
+          showScreen('home');
+          return;
+        }
+        const plat = PLATFORMS[profile.platform] || PLATFORMS.other;
+        document.getElementById('detail-logo-lg').innerHTML = getPlatformSVG(profile.platform, 40);
+        document.getElementById('detail-name').textContent = profile.name;
+        document.getElementById('detail-platform-pill').innerHTML = `${getPlatformSVG(profile.platform, 15)} <span>${escapeHtml(plat.name)}</span>`;
+        document.getElementById('detail-url').textContent = profile.url;
+        document.getElementById('detail-note').textContent = profile.note ? profile.note : 'No note added';
+        document.getElementById('detail-date').textContent = formatDate(profile.savedAt);
+
+        const sw = document.getElementById('detail-switch-pin');
+        const row = document.getElementById('detail-pin-row');
+        sw.classList.toggle('on', !!profile.pinned);
+        row.setAttribute('aria-checked', String(!!profile.pinned));
+      }
+
+      // ================= SETTINGS SCREEN =================
+      function renderSettingsScreen() {
+        document.getElementById('stat-total').textContent = String(state.profiles.length);
+        document.getElementById('stat-pinned').textContent = String(state.profiles.filter(p => p.pinned).length);
+      }
+
+      // ================= CLIPBOARD HELPERS =================
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Link copied to clipboard!');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link copied to clipboard!');
+        } catch (e) {
+          showToast('Could not copy automatically.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ================= EVENT LISTENERS =================
+      document.getElementById('btn-brand-home').addEventListener('click', () => showScreen('home'));
+      document.getElementById('btn-header-pin').addEventListener('click', () => openListScreen('pinned'));
+      document.getElementById('btn-header-settings').addEventListener('click', () => showScreen('settings'));
+      document.getElementById('btn-home-add').addEventListener('click', () => openAddScreen());
+      document.getElementById('btn-view-all').addEventListener('click', () => openListScreen('all'));
+
+      // Collections grid delegation
+      document.getElementById('collections-grid').addEventListener('click', (e) => {
+        const quickBtn = e.target.closest('[data-quick-add]');
+        if (quickBtn) {
+          e.stopPropagation();
+          openAddScreen({ hintPlatform: quickBtn.getAttribute('data-quick-add') });
+          return;
+        }
+        const folder = e.target.closest('[data-folder-platform]');
+        if (folder) {
+          openListScreen(folder.getAttribute('data-folder-platform'));
+        }
+      });
+
+      // Add / Edit screen events
+      document.getElementById('btn-add-back').addEventListener('click', () => {
+        showScreen(state.editingId ? 'detail' : 'home');
+      });
+
+      document.getElementById('input-url').addEventListener('input', (e) => {
+        updateDetectedPreview(e.target.value, true);
+      });
+
+      document.getElementById('input-name').addEventListener('input', () => {
+        state.formNameManuallyEdited = true;
+      });
+
+      document.getElementById('btn-paste-url').addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            const extracted = extractFirstUrl(txt) || txt.trim();
+            if (extracted) {
+              document.getElementById('input-url').value = extracted;
+              updateDetectedPreview(extracted, true);
+              showToast('Link pasted!');
+              return;
+            }
+          }
+          showToast('Clipboard empty or blocked — paste manually.', true);
+        } catch (e) {
+          showToast('Tap inside the URL field and paste.', true);
+        }
+      });
+
+      document.getElementById('toggle-pin-row').addEventListener('click', () => {
+        state.formPinned = !state.formPinned;
+        syncAddPinSwitch();
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawUrl = document.getElementById('input-url').value.trim();
+        const cleanUrl = ensureUrlProtocol(rawUrl);
+        const nameVal = document.getElementById('input-name').value.trim();
+        const noteVal = document.getElementById('input-note').value.trim();
+
+        if (!cleanUrl || !/^https?:\/\/.+\..+/i.test(cleanUrl)) {
+          showToast('Please enter a valid profile or channel URL.', true);
+          return;
+        }
+
+        const norm = normalizeUrl(cleanUrl);
+        const duplicate = state.profiles.find(p => normalizeUrl(p.url) === norm && p.id !== state.editingId);
+        if (duplicate) {
+          showToast('Duplicate link! This profile is already saved.', true);
+          return;
+        }
+
+        const platform = detectPlatform(cleanUrl) || 'other';
+        const finalName = nameVal || extractHandle(cleanUrl, platform) || 'Saved Profile';
+
+        if (state.editingId) {
+          const idx = state.profiles.findIndex(p => p.id === state.editingId);
+          if (idx !== -1) {
+            state.profiles[idx] = {
+              ...state.profiles[idx],
+              url: cleanUrl,
+              platform,
+              name: finalName,
+              note: noteVal,
+              pinned: state.formPinned
+            };
+          }
+          persistProfiles();
+          showToast('Profile updated!');
+          openDetailScreen(state.editingId);
+        } else {
+          const newProfile = {
+            id: 'prof_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            url: cleanUrl,
+            platform,
+            name: finalName,
+            note: noteVal,
+            pinned: state.formPinned,
+            savedAt: new Date().toISOString()
+          };
+          state.profiles.unshift(newProfile);
+          persistProfiles();
+          showToast(`Saved to ${PLATFORMS[platform].name}!`);
+          showScreen('home');
+        }
+      });
+
+      // Collection List screen events
+      document.getElementById('btn-list-back').addEventListener('click', () => showScreen('home'));
+      document.getElementById('btn-list-add').addEventListener('click', () => {
+        const hint = PLATFORMS[state.listFilter] ? state.listFilter : null;
+        openAddScreen({ hintPlatform: hint });
+      });
+
+      document.getElementById('input-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        document.getElementById('btn-search-clear').classList.toggle('visible', state.searchQuery.length > 0);
+        renderListScreen();
+      });
+
+      document.getElementById('btn-search-clear').addEventListener('click', () => {
+        state.searchQuery = '';
+        document.getElementById('input-search').value = '';
+        document.getElementById('btn-search-clear').classList.remove('visible');
+        renderListScreen();
+      });
+
+      document.getElementById('filter-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-filter-chip]');
+        if (chip) {
+          state.listFilter = chip.getAttribute('data-filter-chip');
+          renderListScreen();
+        }
+      });
+
+      document.getElementById('profiles-list').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-empty-add')) {
+          const hint = PLATFORMS[state.listFilter] ? state.listFilter : null;
+          openAddScreen({ hintPlatform: hint });
+          return;
+        }
+        const openBtn = e.target.closest('[data-open-url]');
+        if (openBtn) {
+          e.stopPropagation();
+          const url = openBtn.getAttribute('data-open-url');
+          window.open(url, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        const card = e.target.closest('[data-open-detail]');
+        if (card) {
+          openDetailScreen(card.getAttribute('data-open-detail'));
+        }
+      });
+
+      // Detail screen events
+      document.getElementById('btn-detail-back').addEventListener('click', () => {
+        showScreen('list');
+      });
+
+      document.getElementById('btn-detail-open').addEventListener('click', () => {
+        const p = state.profiles.find(x => x.id === state.detailId);
+        if (p) window.open(p.url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('btn-detail-copy').addEventListener('click', () => {
+        const p = state.profiles.find(x => x.id === state.detailId);
+        if (p) copyTextToClipboard(p.url);
+      });
+
+      document.getElementById('btn-detail-edit').addEventListener('click', () => {
+        if (state.detailId) openAddScreen({ editId: state.detailId });
+      });
+
+      document.getElementById('detail-pin-row').addEventListener('click', () => {
+        const p = state.profiles.find(x => x.id === state.detailId);
+        if (!p) return;
+        p.pinned = !p.pinned;
+        persistProfiles();
+        renderDetailScreen();
+        updatePinHeaderBadge();
+        showToast(p.pinned ? 'Profile pinned!' : 'Profile unpinned.');
+      });
+
+      // Delete modal
+      const deleteModal = document.getElementById('delete-modal');
+      document.getElementById('btn-detail-delete').addEventListener('click', () => {
+        const p = state.profiles.find(x => x.id === state.detailId);
+        if (!p) return;
+        document.getElementById('modal-text').textContent = `Remove "${p.name}" from your saved collections?`;
+        deleteModal.classList.add('open');
+      });
+
+      document.getElementById('btn-modal-cancel').addEventListener('click', () => {
+        deleteModal.classList.remove('open');
+      });
+
+      document.getElementById('btn-modal-confirm').addEventListener('click', () => {
+        state.profiles = state.profiles.filter(x => x.id !== state.detailId);
+        persistProfiles();
+        deleteModal.classList.remove('open');
+        showToast('Profile deleted.');
+        showScreen('list');
+      });
+
+      // Settings screen events
+      document.getElementById('btn-settings-back').addEventListener('click', () => showScreen('home'));
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          app: 'Save Social',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          profiles: state.profiles
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `save-social-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exported (.json)!');
+      });
+
+      const restoreInput = document.getElementById('input-restore-file');
+      document.getElementById('btn-restore-json').addEventListener('click', () => {
+        restoreInput.value = '';
+        restoreInput.click();
+      });
+
+      restoreInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : parsed.profiles;
+            if (!Array.isArray(list)) throw new Error('Invalid format');
+
+            const existingNorms = new Set(state.profiles.map(p => normalizeUrl(p.url)));
+            let added = 0;
+            list.forEach(item => {
+              if (!item || !item.url) return;
+              const cleanUrl = ensureUrlProtocol(item.url);
+              const norm = normalizeUrl(cleanUrl);
+              if (existingNorms.has(norm)) return;
+              existingNorms.add(norm);
+              const plat = PLATFORMS[item.platform] ? item.platform : (detectPlatform(cleanUrl) || 'other');
+              state.profiles.push({
+                id: item.id || ('prof_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                url: cleanUrl,
+                platform: plat,
+                name: item.name || extractHandle(cleanUrl, plat) || 'Saved Profile',
+                note: item.note || '',
+                pinned: !!item.pinned,
+                savedAt: item.savedAt || new Date().toISOString()
+              });
+              added++;
+            });
+            persistProfiles();
+            renderSettingsScreen();
+            showToast(added > 0 ? `Restored ${added} new profile${added === 1 ? '' : 's'}!` : 'All profiles in backup were already saved.');
+          } catch (err) {
+            showToast('Invalid backup JSON file.', true);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-test-share').addEventListener('click', () => {
+        openAddScreen({
+          prefillUrl: 'https://t.me/durov',
+          prefillNote: 'Shared via Android'
+        });
+        showToast('Simulated Android Share received!');
+      });
+
+      // ================= HANDLE ANDROID WEB SHARE TARGET =================
+      function handleIncomingShareTarget() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const sharedUrl = params.get('url') || '';
+          const sharedText = params.get('text') || '';
+          const sharedTitle = params.get('title') || '';
+          const candidateUrl = extractFirstUrl(sharedUrl) || extractFirstUrl(sharedText);
+
+          if (candidateUrl) {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            openAddScreen({
+              prefillUrl: candidateUrl,
+              prefillName: '',
+              prefillNote: sharedTitle && !sharedTitle.includes('http') ? sharedTitle.slice(0, 60) : ''
+            });
+            showToast('Link received from Share menu!');
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      // Init
+      state.profiles = loadProfiles();
+      if (!handleIncomingShareTarget()) {
+        renderActiveScreen();
+      }
+
+      // Register Service Worker for offline PWA + Android Share Target
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
